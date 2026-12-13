@@ -1,16 +1,20 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Stack & Seal: Night Watch Deck — entry packer (Node 22, standard library only).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The game itself is a single self-contained page at game/index.html: a roguelike
+// deckbuilder about a night watchman crossing ten haunted stops to face the
+// Paper God. It needs no network, no library and no build step; a desktop or
+// mobile browser can open it offline and play a full run.
+//
+// This program is only the courier. It copies game/ and screenshots/ from
+// beside this file into the output directory and writes dossier.json there,
+// the summary the judge reads, using the vendored make.fun library. The three
+// screenshots show the title, the night route map and a battle in progress;
+// the first by name is the cover image.
+//
+// Local play: `node serve.ts`, then open http://localhost:8080.
+// Local packing outside the grader: set MAKEFUN_OUTPUT_DIR to a scratch
+// directory, for example `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`,
+// and inspect out/dossier.json before submitting.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -22,8 +26,14 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const entryTitle = 'Stack & Seal: Night Watch Deck';
+const entryPitch = [
+  'One night, ten haunted stops, one paper god.',
+  'Draft talisman cards after every victory, rest under the lanterns,',
+  'spend gold at the night market, and read each spirit\'s intent',
+  'before you commit your energy. Keyboard: 1-9 play, E ends turn.',
+];
 console.log(`Packing ${entryTitle}: a roguelike deckbuilder night patrol.`);
-console.log('Build your deck, survive ten stops, defeat the Paper God.');
+for (const line of entryPitch) console.log(line);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });

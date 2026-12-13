@@ -63,6 +63,30 @@ const CARDS={
  mirror:{name:"Bronze Mirror",cost:1,art:"🪞",type:"skill",text:"Gain 6 Block. Enemy loses 3 HP.",fn:g=>{g.block+=6;hurtEnemy(g,3)}},
  thunder:{name:"Thunder Edict",cost:3,art:"⚡",type:"attack",rare:1,text:"Deal 24 damage.",fn:g=>hit(g,24)},
  tea:{name:"Bitter Tea",cost:0,art:"🍵",type:"skill",text:"Gain 1 Energy. Exhaust.",exhaust:1,fn:g=>{g.energy++;log("Bitter tea. Wide awake.")}},
+ // Revision pass: a second talisman family built around stacking seals.
+ // Each new card is deliberately simple alone, but they reward a deck
+ // that keeps its hand full and plays several cheap cards in one turn.
+ cinnabar:{name:"Cinnabar Stroke",cost:1,art:"🖌️",type:"attack",
+   text:"Deal 3 damage. Draw 1 if your hand is full.",
+   fn:g=>{hit(g,3);if(g.hand.length>=4)draw(g,1);}},
+ gourd:{name:"Wine Gourd",cost:1,art:"🍶",type:"skill",
+   text:"Heal 3 HP. Gain 3 Block.",
+   fn:g=>{g.hp=Math.min(g.maxhp,g.hp+3);g.block+=3;
+     log("Warm wine, steady hands. +3 HP, +3 Block.");}},
+ net:{name:"Heavenly Net",cost:2,art:"🕸️",type:"skill",rare:1,
+   text:"Apply 3 Weak and 2 Vulnerable.",
+   fn:g=>{g.enemy.weak+=3;g.enemy.vuln+=2;
+     log("The net settles over the spirit. It cannot slip away.");}},
+ spear:{name:"Ghost Spear",cost:2,art:"🔱",type:"attack",
+   text:"Deal 9 damage. Deal 5 more if the enemy is Vulnerable.",
+   fn:g=>{const bonus=g.enemy.vuln>0?5:0;hit(g,9+bonus);}},
+ abacus:{name:"Jade Abacus",cost:1,art:"🧮",type:"skill",
+   text:"Gain 12 gold. Draw 1. Exhaust.",exhaust:1,
+   fn:g=>{g.gold+=12;draw(g,1);log("The beads click. +12 gold.");}},
+ phoenix:{name:"Paper Phoenix",cost:3,art:"🦢",type:"attack",rare:1,
+   text:"Deal 8 damage 3 times. Gain 8 Block.",
+   fn:g=>{hit(g,8);hit(g,8);hit(g,8);g.block+=8;
+     log("A paper phoenix folds the dawn into its wings.");}},
 };
 const ENEMIES=[
  {name:"Paper Doll",face:"🎎",hp:34,moves:[["attack",6],["attack",8],["buff",2]]},
@@ -176,6 +200,8 @@ function renderBattle(app){
    <div class="tags">${e.str?`<span class="tag">💪 Strength ${e.str}</span>`:""}${e.vuln?`<span class="tag">🔴 Vulnerable ${e.vuln}</span>`:""}${e.weak?`<span class="tag">🌫️ Weak ${e.weak}</span>`:""}</div></div></div>
   <div class="bar"><span class="energy">${"⚡".repeat(G.energy)}${"·".repeat(Math.max(0,3-G.energy))} ${G.energy}</span>
    <span>🃏 Draw ${G.drawPile.length} · Discard ${G.discard.length}</span>
+   <span style="font-size:13px;opacity:.75">Keys 1-9 play · E ends turn · D shows deck</span>
+   <button class="btn alt small" onclick="showDeck()">🃏 Deck</button>
    <button class="btn small" onclick="endTurn()">End Turn ➤</button></div>
   <div class="hand">${G.hand.map((id,i)=>cardHTML(id,`playCard(${i})`,G.energy<CARDS[id].cost)).join("")||"<p>No cards in hand.</p>"}</div>
   <div class="log">${G.log.map(l=>"• "+l).join("<br>")}</div>`;
@@ -205,6 +231,34 @@ function renderShop(app){
 }
 function buyCard(i){const s=G.shop[i];if(G.gold<s.price)return;G.gold-=s.price;G.deck.push(s.id);log(`🧧 Bought ${CARDS[s.id].name} for ${s.price} gold.`);G.shop.splice(i,1);render();}
 function gameOver(win){G.screen="over";G.won=win;render();}
+// Revision pass: keyboard play and a readable deck list, so a run can be
+// driven without the mouse and the player can always audit the deck.
+// Keys 1-9 play the matching card in hand; E or Space ends the turn;
+// D toggles a deck summary written into the battle log area.
+function deckSummary(){
+ if(!G)return "No run in progress.";
+ const counts={};
+ for(const id of G.deck)counts[id]=(counts[id]||0)+1;
+ const parts=Object.keys(counts).sort().map(id=>
+   CARDS[id].art+" "+CARDS[id].name+" x"+counts[id]);
+ return "Deck ("+G.deck.length+"): "+parts.join(" · ");
+}
+function showDeck(){
+ if(!G)return;
+ log("🃏 "+deckSummary());
+ render();
+}
+document.addEventListener("keydown",ev=>{
+ if(!G)return;
+ const key=ev.key.toLowerCase();
+ if(key==="d"){showDeck();return;}
+ if(G.screen!=="battle")return;
+ if(key==="e"||key===" "){ev.preventDefault();endTurn();return;}
+ const index=Number(key)-1;
+ if(Number.isInteger(index)&&index>=0&&index<G.hand.length){
+   playCard(index);
+ }
+});
 function renderOver(app){
  app.innerHTML=`<div class="hero"><div class="lanterns">${G.won?"🌅🏮🌅":"🌑"}</div>
  <h1>${G.won?"Dawn Breaks":"The Night Wins"}</h1>
