@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack &amp; Seal: Night Watch Deck</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#0b0e14;color:#e8dcc0;overflow-x:hidden}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 500px at 75% -10%,#3a2b18,transparent),radial-gradient(700px 500px at 10% 110%,#241126,transparent),linear-gradient(#0b0e14,#12101c);z-index:-2}
+#bg:after{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff8 1px,transparent 1.4px);background-size:90px 70px;opacity:.35}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #c9a44a55;background:#0d0f16cc;position:sticky;top:0;z-index:5}
+.logo{font-size:22px;letter-spacing:2px}.logo b{color:#e8b64c}.seal{display:inline-grid;place-items:center;width:34px;height:34px;background:#a51f24;color:#fff;border-radius:5px;transform:rotate(-4deg);font-weight:bold;margin-right:8px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}.stats span b{color:#ffd97a}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:clamp(38px,7vw,76px);margin:8px 0;color:#f3e3b3;text-shadow:0 4px 30px #e8b64c55}h2{color:#ffd97a;letter-spacing:1px}
+.btn{background:linear-gradient(#8c1d22,#641218);color:#ffe9b0;border:1px solid #e8b64c;padding:12px 26px;border-radius:8px;font:inherit;font-size:18px;cursor:pointer;box-shadow:0 6px 20px #0009}.btn:hover{filter:brightness(1.25)}.btn:disabled{opacity:.4;cursor:default}
+.btn.alt{background:#1c2233}.small{padding:8px 16px;font-size:15px}
+.hero{text-align:center;padding:36px 10px}.hero p{max-width:720px;margin:14px auto 24px;line-height:1.65;font-size:18px;color:#cfc3a5}
+.lanterns{font-size:34px;letter-spacing:18px;filter:drop-shadow(0 0 14px #ffb347)}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:24px 0}
+.node{background:#161a28;border:1px solid #c9a44a66;border-radius:14px;padding:20px 10px;text-align:center;cursor:pointer;transition:.15s}.node:hover:not(.locked){transform:translateY(-4px);border-color:#ffd97a;background:#1e2438}
+.node .ic{font-size:40px}.node.locked{opacity:.32;cursor:default}.node.done{opacity:.55;border-color:#5a7}.node.cur{outline:2px solid #ffd97a}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;margin:14px 0}
+.fighter{background:linear-gradient(160deg,#1a1f30,#11141f);border:1px solid #c9a44a55;border-radius:16px;padding:20px;text-align:center;position:relative}
+.fighter .face{font-size:96px;line-height:1.15;filter:drop-shadow(0 10px 18px #000)} .fighter.enemy{border-color:#a51f2488}
+.hpbar{height:18px;background:#2a0f12;border-radius:9px;overflow:hidden;border:1px solid #000}.hpfill{height:100%;background:linear-gradient(90deg,#a51f24,#e0524d);transition:width .4s}
+.hpbar.me .hpfill{background:linear-gradient(90deg,#2e7d4f,#57c785)}
+.tags{min-height:26px;margin-top:8px}.tag{display:inline-block;background:#26304a;border:1px solid #c9a44a77;border-radius:20px;padding:2px 10px;margin:2px;font-size:13px}
+.intent{color:#ff9d8a;font-size:17px;min-height:24px}
+.hand{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0;min-height:196px}
+.card{width:148px;height:196px;border-radius:12px;padding:10px;cursor:pointer;position:relative;color:#20180c;background:linear-gradient(165deg,#f3e2b3,#d9bd7f);border:3px solid #8c6a2a;box-shadow:0 10px 24px #000a;transition:.15s;text-align:left;font-family:inherit}
+.card:hover:not(:disabled){transform:translateY(-14px) rotate(-1deg)}.card:disabled{opacity:.45;cursor:default}
+.card .cost{position:absolute;top:-10px;left:-10px;width:36px;height:36px;border-radius:50%;background:#a51f24;color:#fff;display:grid;place-items:center;font-weight:bold;font-size:18px;border:2px solid #ffd97a}
+.card .art{font-size:52px;text-align:center;margin:16px 0 6px}.card h3{margin:2px 0;font-size:17px;text-align:center}.card p{font-size:13.5px;line-height:1.4;margin:4px 2px;text-align:center}
+.card.rare{background:linear-gradient(165deg,#ffe9a8,#e8b64c);border-color:#a51f24}.card.skill{background:linear-gradient(165deg,#cfe3d8,#9dbfa9)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#121625;border:1px solid #c9a44a44;border-radius:12px;padding:12px 16px}
+.energy{font-size:24px;color:#ffd97a;letter-spacing:3px}
+.choices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.log{background:#0d1019;border:1px solid #ffffff22;border-radius:10px;padding:10px 16px;height:104px;overflow:auto;font-size:14.5px;line-height:1.55;color:#bdb096}
+.center{text-align:center}.relic{font-size:15px;color:#ffd97a}
+@media(max-width:700px){.arena{grid-template-columns:1fr}.map{grid-template-columns:repeat(2,1fr)}.card{width:128px;height:176px}}
+</style></head><body><div id="bg"></div>
+<header><div class="logo"><span class="seal">符</span>STACK <b>&amp;</b> SEAL</div><div class="stats" id="stats"></div></header>
+<main id="app"></main>
+<script>
+"use strict";
+// Stack & Seal: Night Watch Deck — a roguelike deckbuilder. One night, ten stops, one paper god.
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+const CARDS={
+ strike:{name:"Talisman Strike",cost:1,art:"🗡️",type:"attack",text:"Deal 7 damage.",fn:g=>hit(g,7)},
+ guard:{name:"Paper Guard",cost:1,art:"🛡️",type:"skill",text:"Gain 7 Block.",fn:g=>{g.block+=7;log("Paper shields fold into place. +7 Block.")}},
+ lantern:{name:"Lantern Flare",cost:1,art:"🏮",type:"attack",text:"Deal 5 damage. Draw 1.",fn:g=>{hit(g,5);draw(g,1)}},
+ drum:{name:"Watchman's Drum",cost:1,art:"🥁",type:"skill",text:"Gain 1 Energy. Draw 1.",fn:g=>{g.energy++;draw(g,1);log("The drum sounds. The night listens.")}},
+ seal:{name:"Vermilion Seal",cost:2,art:"🔴",type:"attack",rare:1,text:"Deal 11 damage. Apply 2 Vulnerable.",fn:g=>{hit(g,11);g.enemy.vuln+=2;log("The seal brands the spirit: Vulnerable.")}},
+ ink:{name:"Ink Splash",cost:1,art:"🖋️",type:"skill",text:"Apply 2 Weak. Gain 4 Block.",fn:g=>{g.enemy.weak+=2;g.block+=4;log("Ink blinds it. Weakened.")}},
+ ember:{name:"Ember Offering",cost:1,art:"🔥",type:"attack",text:"Deal 4 damage 3 times.",fn:g=>{hit(g,4);hit(g,4);hit(g,4)}},
+ prayer:{name:"Dawn Prayer",cost:1,art:"🙏",type:"skill",text:"Heal 5 HP. Exhaust.",exhaust:1,fn:g=>{g.hp=Math.min(g.maxhp,g.hp+5);log("A whispered prayer. +5 HP.")}},
+ sword:{name:"Peachwood Sword",cost:2,art:"⚔️",type:"attack",rare:1,text:"Deal 16 damage.",fn:g=>hit(g,16)},
+ bell:{name:"Soul Bell",cost:1,art:"🔔",type:"skill",text:"Gain 5 Block. Draw 2.",fn:g=>{g.block+=5;draw(g,2)}},
+ curse:{name:"Borrowed Luck",cost:0,art:"🎲",type:"skill",text:"Draw 2. Lose 2 HP.",fn:g=>{g.hp-=2;draw(g,2);log("Luck borrowed is luck owed. -2 HP.")}},
+ wall:{name:"City Wall",cost:2,art:"🧱",type:"skill",rare:1,text:"Gain 16 Block.",fn:g=>{g.block+=16;log("The old city wall stands with you. +16 Block.")}},
+ fan:{name:"Iron Fan",cost:1,art:"🪭",type:"attack",text:"Deal 6 damage. Gain 4 Block.",fn:g=>{hit(g,6);g.block+=4}},
+ mirror:{name:"Bronze Mirror",cost:1,art:"🪞",type:"skill",text:"Gain 6 Block. Enemy loses 3 HP.",fn:g=>{g.block+=6;hurtEnemy(g,3)}},
+ thunder:{name:"Thunder Edict",cost:3,art:"⚡",type:"attack",rare:1,text:"Deal 24 damage.",fn:g=>hit(g,24)},
+ tea:{name:"Bitter Tea",cost:0,art:"🍵",type:"skill",text:"Gain 1 Energy. Exhaust.",exhaust:1,fn:g=>{g.energy++;log("Bitter tea. Wide awake.")}},
+};
+const ENEMIES=[
+ {name:"Paper Doll",face:"🎎",hp:34,moves:[["attack",6],["attack",8],["buff",2]]},
+ {name:"River Ghost",face:"👻",hp:42,moves:[["attack",7],["attack",10],["weak",1]]},
+ {name:"Fox Spirit",face:"🦊",hp:48,moves:[["attack",9],["attack",6],["buff",3]]},
+ {name:"Hungry Shade",face:"💀",hp:56,moves:[["attack",11],["attack",8],["weak",1]]},
+ {name:"Stone Lion",face:"🦁",hp:72,moves:[["attack",10],["attack",14],["buff",2]]},
+ {name:"The Paper God",face:"👹",hp:105,moves:[["attack",13],["attack",17],["buff",3],["weak",1]],boss:1},
+];
+const RELICS=[["🏮","Everlit Lantern","Start each battle with 6 Block."],["🥁","Bronze Drum","Draw 6 cards on turn 1."],["🔔","Soul Bell","Heal 4 HP after each victory."],["🪙","Lucky Coin","+30% gold from battles."],["🧧","Red Envelope","Start with +40 gold."]];
+const NODE_TYPES=[["battle","⚔️","Haunted Street"],["battle","👻","Ghost Alley"],["elite","🦊","Elite: Fox Shrine"],["rest","🏮","Lantern Rest"],["shop","🧧","Night Market"],["battle","💀","Graveyard Gate"],["elite","🦁","Elite: Stone Lion"],["rest","🍵","Tea House"],["shop","🪙","Paper Shop"],["boss","👹","The Paper God"]];
+
+let G=null;
+function newGame(){
+ G={hp:68,maxhp:68,gold:60,deck:["strike","strike","strike","strike","guard","guard","guard","lantern","drum","ink"],
+    relics:[],step:0,log:[],screen:"map",enemy:null,hand:[],drawPile:[],discard:[],energy:3,block:0,turn:1,reward:null};
+ const r=pick(RELICS);G.relics.push(r);if(r[1]==="Red Envelope")G.gold+=40;
+ log("You take the night watch. Relic: "+r[0]+" "+r[1]+" — "+r[2]);
+ render();
+}
+function log(m){G.log.unshift(m);G.log=G.log.slice(0,30)}
+function stats(){ $("#stats").innerHTML=G?`<span>❤️ <b>${Math.max(0,G.hp)}/${G.maxhp}</b></span><span>🪙 <b>${G.gold}</b></span><span>🃏 Deck <b>${G.deck.length}</b></span><span>🌙 Stop <b>${Math.min(G.step+1,10)}/10</b></span><span class="relic">${G.relics.map(r=>r[0]).join(" ")}</span>`:""; }
+function cardHTML(id,onclick,disabled){
+ const c=CARDS[id];
+ return `<button class="card ${c.rare?"rare":c.type}" ${disabled?"disabled":""} onclick="${onclick}"><span class="cost">${c.cost}</span><div class="art">${c.art}</div><h3>${c.name}</h3><p>${c.text}</p></button>`;
+}
+function render(){
+ stats();const app=$("#app");
+ if(!G){app.innerHTML=`<div class="hero"><div class="lanterns">🏮🏮🏮</div><h1>Night Watch Deck</h1>
+ <p>One night. Ten stops. A deck of talismans between you and the Paper God.<br>
+ Build your deck at every victory, rest under the lanterns, spend gold at the night market — and seal the dawn shut behind you.</p>
+ <button class="btn" onclick="newGame()">🌙 Begin the Night Watch</button>
+ <p style="font-size:14px">How to play: pick a stop on the route → play cards with ⚡Energy → read the enemy's intent → End Turn. Win battles to add stronger cards to your deck.</p></div>`;return;}
+ if(G.screen==="map")return renderMap(app);
+ if(G.screen==="battle")return renderBattle(app);
+ if(G.screen==="reward")return renderReward(app);
+ if(G.screen==="rest")return renderRest(app);
+ if(G.screen==="shop")return renderShop(app);
+ if(G.screen==="over")return renderOver(app);
+}
+function renderMap(app){
+ app.innerHTML=`<h2 class="center">🌙 The Night Route — choose your next stop</h2>
+ <div class="map">${NODE_TYPES.map((n,i)=>`<div class="node ${i<G.step?"done":i===G.step?"cur":"locked"}" ${i===G.step?`onclick="enterNode(${i})"`:""}>
+ <div class="ic">${i<G.step?"✔️":n[1]}</div><b>${n[2]}</b><div>${i+1} / 10</div></div>`).join("")}</div>
+ <div class="log">${G.log.map(l=>"• "+l).join("<br>")}</div>`;
+}
+function enterNode(i){
+ const type=NODE_TYPES[i][0];
+ if(type==="battle"||type==="elite"||type==="boss")startBattle(type);
+ else{G.screen=type;render();}
+}
+function startBattle(kind){
+ const idx=kind==="boss"?5:kind==="elite"?(G.step<5?2:4):Math.min(3,Math.floor(G.step/2)+rnd(0,1));
+ const base=ENEMIES[idx],scale=1+G.step*0.04;
+ G.enemy={name:base.name,face:base.face,boss:!!base.boss,elite:kind==="elite",
+   hp:Math.round(base.hp*scale*(kind==="elite"?1.35:1)),moves:base.moves,str:0,vuln:0,weak:0,intent:null};
+ G.enemy.maxhp=G.enemy.hp;
+ G.drawPile=shuffle([...G.deck]);G.discard=[];G.hand=[];G.block=G.relics.some(r=>r[1]==="Everlit Lantern")?6:0;G.turn=1;
+ G.screen="battle";rollIntent();startTurn(true);
+ log((kind==="boss"?"👹 The Paper God unfolds itself from the dark!":kind==="elite"?"An elite spirit bars the way: "+base.name:"A "+base.name+" drifts into the lantern light."));
+ render();
+}
+function rollIntent(){const m=pick(G.enemy.moves);G.enemy.intent=m;}
+function intentText(){const[t,v]=G.enemy.intent;const dmg=Math.max(0,v+G.enemy.str-(G.enemy.weak>0?2:0));
+ return t==="attack"?`⚔️ Intends to attack for ${dmg}`:t==="buff"?`🔥 Intends to grow stronger (+${v} Strength)`:`🌫️ Intends to weaken you`;}
+function draw(g,n){for(let i=0;i<n;i++){if(!g.drawPile.length){g.drawPile=shuffle(g.discard);g.discard=[];if(!g.drawPile.length)return;}g.hand.push(g.drawPile.pop());}}
+function startTurn(first){
+ G.energy=3;if(!first)G.block=0;
+ draw(G,first&&G.relics.some(r=>r[1]==="Bronze Drum")?6:5);
+}
+function hurtEnemy(g,d){g.enemy.hp-=d;log(`💥 ${g.enemy.name} takes ${d} damage.`);checkWin();}
+function hit(g,d){if(g.enemy.vuln>0)d=Math.round(d*1.5);hurtEnemy(g,d);}
+function playCard(i){
+ const id=G.hand[i],c=CARDS[id];if(!c||G.energy<c.cost||G.screen!=="battle")return;
+ G.energy-=c.cost;G.hand.splice(i,1);log(`${c.art} You play ${c.name}.`);c.fn(G);
+ if(!c.exhaust)G.discard.push(id);
+ if(G.hp<=0)return gameOver(false);
+ if(G.screen==="battle")render();
+}
+function checkWin(){
+ if(G.enemy.hp>0)return;
+ const gold=Math.round(rnd(14,26)*(G.enemy.elite?2:G.enemy.boss?4:1)*(G.relics.some(r=>r[1]==="Lucky Coin")?1.3:1));
+ G.gold+=gold;log(`🎉 ${G.enemy.name} is sealed! +${gold} gold.`);
+ if(G.relics.some(r=>r[1]==="Soul Bell")){G.hp=Math.min(G.maxhp,G.hp+4);log("🔔 Soul Bell: +4 HP.");}
+ if(G.enemy.boss)return gameOver(true);
+ const pool=Object.keys(CARDS).filter(k=>!["strike","guard"].includes(k));
+ G.reward=shuffle([...pool]).slice(0,3);G.screen="reward";render();
+}
+function endTurn(){
+ if(G.screen!=="battle")return;
+ G.discard.push(...G.hand);G.hand=[];
+ const e=G.enemy,[t,v]=e.intent;
+ if(t==="attack"){let dmg=Math.max(0,v+e.str-(e.weak>0?2:0));const blocked=Math.min(G.block,dmg);G.block-=blocked;dmg-=blocked;G.hp-=dmg;log(`⚔️ ${e.name} hits you for ${dmg}${blocked?` (${blocked} blocked)`:""}.`);}
+ else if(t==="buff"){e.str+=v;log(`🔥 ${e.name} grows stronger (+${v} Strength).`);}
+ else{log(`🌫️ ${e.name} saps your strength — your next hand is smaller.`);G.weakened=true;}
+ if(e.vuln>0)e.vuln--;if(e.weak>0)e.weak--;
+ if(G.hp<=0)return gameOver(false);
+ G.turn++;rollIntent();startTurn(false);
+ if(G.weakened){G.hand.splice(0,1);G.weakened=false;}
+ render();
+}
+function renderBattle(app){
+ const e=G.enemy;
+ app.innerHTML=`<div class="arena">
+  <div class="fighter"><div class="face">🧑‍✈️</div><h2>The Night Watchman</h2>
+   <div class="hpbar me"><div class="hpfill" style="width:${Math.max(0,G.hp/G.maxhp*100)}%"></div></div>
+   <p>❤️ ${Math.max(0,G.hp)}/${G.maxhp} &nbsp; 🛡️ Block ${G.block}</p><div class="tags"><span class="tag">Turn ${G.turn}</span></div></div>
+  <div class="fighter enemy"><div class="face">${e.face}</div><h2>${e.name}${e.elite?" ⭐":""}</h2>
+   <div class="hpbar"><div class="hpfill" style="width:${Math.max(0,e.hp/e.maxhp*100)}%"></div></div>
+   <p>❤️ ${Math.max(0,e.hp)}/${e.maxhp}</p><div class="intent">${intentText()}</div>
+   <div class="tags">${e.str?`<span class="tag">💪 Strength ${e.str}</span>`:""}${e.vuln?`<span class="tag">🔴 Vulnerable ${e.vuln}</span>`:""}${e.weak?`<span class="tag">🌫️ Weak ${e.weak}</span>`:""}</div></div></div>
+  <div class="bar"><span class="energy">${"⚡".repeat(G.energy)}${"·".repeat(Math.max(0,3-G.energy))} ${G.energy}</span>
+   <span>🃏 Draw ${G.drawPile.length} · Discard ${G.discard.length}</span>
+   <button class="btn small" onclick="endTurn()">End Turn ➤</button></div>
+  <div class="hand">${G.hand.map((id,i)=>cardHTML(id,`playCard(${i})`,G.energy<CARDS[id].cost)).join("")||"<p>No cards in hand.</p>"}</div>
+  <div class="log">${G.log.map(l=>"• "+l).join("<br>")}</div>`;
+}
+function advance(){G.step++;G.screen="map";if(G.step>=10)return gameOver(true);render();}
+function renderReward(app){
+ app.innerHTML=`<h2 class="center">🎉 Victory! Add a card to your deck</h2>
+ <div class="choices">${G.reward.map(id=>cardHTML(id,`takeCard('${id}')`,false)).join("")}</div>
+ <p class="center"><button class="btn alt small" onclick="advance()">Skip — keep the deck lean</button></p>
+ <div class="log">${G.log.map(l=>"• "+l).join("<br>")}</div>`;
+}
+function takeCard(id){G.deck.push(id);log(`🃏 ${CARDS[id].name} joins your deck.`);advance();}
+function renderRest(app){
+ app.innerHTML=`<div class="hero"><div class="lanterns">🏮</div><h2>A quiet lantern, a moment to breathe</h2>
+ <p>Rest and heal 30% of your max HP (${Math.round(G.maxhp*0.3)} HP), or train: remove a basic Strike/Guard from your deck forever.</p>
+ <button class="btn" onclick="restHeal()">🛌 Rest &amp; Heal</button>
+ <button class="btn alt" onclick="restTrain()">✂️ Train (thin the deck)</button></div>`;
+}
+function restHeal(){G.hp=Math.min(G.maxhp,G.hp+Math.round(G.maxhp*0.3));log("🏮 You rest under the lantern. HP restored.");advance();}
+function restTrain(){const i=G.deck.findIndex(c=>c==="strike"||c==="guard");if(i>=0){log("✂️ Removed "+CARDS[G.deck[i]].name+" from your deck.");G.deck.splice(i,1);}advance();}
+function renderShop(app){
+ if(!G.shop){const pool=shuffle(Object.keys(CARDS).filter(k=>!["strike","guard"].includes(k)));
+  G.shop=pool.slice(0,3).map(id=>({id,price:CARDS[id].rare?rnd(70,95):rnd(40,60)}));}
+ app.innerHTML=`<h2 class="center">🧧 Night Market — gold: 🪙 ${G.gold}</h2>
+ <div class="choices">${G.shop.map((s,i)=>`<div class="center">${cardHTML(s.id,`buyCard(${i})`,G.gold<s.price)}<div>🪙 ${s.price}</div></div>`).join("")}</div>
+ <p class="center"><button class="btn" onclick="G.shop=null;advance()">Leave the market ➤</button></p>`;
+}
+function buyCard(i){const s=G.shop[i];if(G.gold<s.price)return;G.gold-=s.price;G.deck.push(s.id);log(`🧧 Bought ${CARDS[s.id].name} for ${s.price} gold.`);G.shop.splice(i,1);render();}
+function gameOver(win){G.screen="over";G.won=win;render();}
+function renderOver(app){
+ app.innerHTML=`<div class="hero"><div class="lanterns">${G.won?"🌅🏮🌅":"🌑"}</div>
+ <h1>${G.won?"Dawn Breaks":"The Night Wins"}</h1>
+ <p>${G.won?"The Paper God folds into ash and embers. The city wakes, never knowing your name — which is exactly how a night watchman likes it.":"Your lantern gutters out on the wet stones. Somewhere, a drum sounds for the next watchman."}</p>
+ <p>Stops cleared: <b>${G.won?10:G.step}/10</b> · Deck size: <b>${G.deck.length}</b> · Gold: <b>${G.gold}</b></p>
+ <button class="btn" onclick="newGame()">🌙 Watch Another Night</button></div>`;
+}
+render();
+</script></body></html>
